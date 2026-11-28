@@ -368,6 +368,80 @@
       font-weight: 700;
     }
 
+    /* 日次：その日の成果一覧（ドリルダウン対応） */
+    .daily-outcomes-card {
+      background: #FFFFFF;
+      border: 1.5px solid #38BDF8;
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .outcome-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .daily-outcome-item {
+      border: 1px solid #CBD5E1;
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #F8FAFC;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background-color 0.14s, transform 0.08s;
+    }
+
+    .daily-outcome-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .daily-outcome-item:hover {
+      background: #E0F2FE;
+    }
+
+    .daily-outcome-item:active {
+      transform: scale(0.994);
+    }
+
+    .daily-outcome-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .daily-outcome-hypo {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-hover);
+      margin-bottom: 3px;
+    }
+
+    .daily-outcome-body {
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .drilldown-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
     /* カード */
     .card {
       background: var(--bg-surface);
@@ -1201,6 +1275,24 @@
         </div>
       </div>
 
+      <!-- その日の成果一覧（日付指定・仮説ドリルダウン対応） -->
+      <div class="daily-outcomes-card" aria-live="polite">
+        <div class="card-header" style="margin-bottom:8px; padding-bottom:6px;">
+          <h2 class="card-title" id="dailyOutcomesTitle">✨ その日の成果一覧</h2>
+          <span id="dailyOutcomesBadge" class="card-code">0件</span>
+        </div>
+
+        <div class="outcome-filter-bar">
+          <div style="flex:1; min-width:160px;">
+            <label class="form-label" for="outcomeTargetDateInput" style="font-size:11px; margin-bottom:2px;">対象日（初期値：端末日付）</label>
+            <input type="date" id="outcomeTargetDateInput" class="compact-input" />
+          </div>
+          <button type="button" id="btnResetOutcomeDate" class="btn btn-outline btn-sm" style="align-self:flex-end;">端末日付に戻す</button>
+        </div>
+
+        <div id="dailyOutcomesContainer"></div>
+      </div>
+
       <!-- 実施中の実験結果の登録 -->
       <div class="card">
         <div class="card-header">
@@ -1839,7 +1931,7 @@
       });
 
       // =========================================================================
-      // 4. ① 日次ページ（今月のテーマ・本日の実施予定＆検索・本日の実施・成果・明日の予定）& ② 仮説登録
+      // 4. ① 日次ページ（今月のテーマ・本日の実施予定＆検索・その日の成果一覧・結果登録）& ② 仮説登録
       // =========================================================================
       function renderMonthlyThemeBanner() {
         const monthKey = getCurrentMonthKey();
@@ -1908,6 +2000,91 @@
         const el = document.getElementById("heroNowDisplay");
         if (el) el.textContent = formatHeroNow();
       }
+
+      function renderDailyOutcomes() {
+        const inputEl = document.getElementById("outcomeTargetDateInput");
+        const titleEl = document.getElementById("dailyOutcomesTitle");
+        const badgeEl = document.getElementById("dailyOutcomesBadge");
+        const containerEl = document.getElementById("dailyOutcomesContainer");
+
+        const targetDate = (inputEl?.value || "").trim() || getTodayDateStr();
+        if (inputEl && !inputEl.value) {
+          inputEl.value = targetDate;
+        }
+
+        const isDeviceToday = targetDate === getTodayDateStr();
+        if (titleEl) {
+          titleEl.textContent = isDeviceToday
+            ? `✨ 本日の成果一覧（${targetDate}）`
+            : `✨ その日の成果一覧（${targetDate}）`;
+        }
+
+        const items = [];
+        store.hypotheses.forEach((h) => {
+          (h.dailyLogs || []).forEach((log) => {
+            const recDate = String(log.recordedAt || "").slice(0, 10);
+            const outcomeText = String(log.outcome || "").trim();
+            if (recDate === targetDate && outcomeText) {
+              items.push({
+                hypoId: h.id,
+                hypoTitle: h.title,
+                status: h.status,
+                color: h.color,
+                recordedAt: log.recordedAt,
+                outcomeText
+              });
+            }
+          });
+        });
+
+        items.sort((a, b) => String(b.recordedAt || "").localeCompare(String(a.recordedAt || "")));
+
+        if (badgeEl) {
+          badgeEl.textContent = `${items.length}件`;
+        }
+
+        if (items.length === 0) {
+          containerEl.innerHTML = `<div class="form-hint" style="margin-top:0;">${escapeHtml(targetDate)} に記録された「成果」はありません。</div>`;
+          return;
+        }
+
+        containerEl.innerHTML = items
+          .map((item) => {
+            const colorClass = `hypo-color-${VALID_COLOR_IDS.has(item.color) ? item.color : "sky"}`;
+            return `
+              <div class="daily-outcome-item ${colorClass}" data-hypo-id="${escapeHtml(item.hypoId)}" role="button" tabindex="0">
+                <div class="daily-outcome-meta">
+                  <span>${escapeHtml(formatDisplayDateTime(item.recordedAt))}</span>
+                  <span class="drilldown-hint">仮説詳細へ →</span>
+                </div>
+                <div class="daily-outcome-hypo hypo-accent">仮説：${escapeHtml(item.hypoTitle)}（${escapeHtml(item.status)}）</div>
+                <div class="daily-outcome-body">${nl2brSafe(item.outcomeText)}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        containerEl.querySelectorAll(".daily-outcome-item").forEach((el) => {
+          const hypoId = el.dataset.hypoId;
+          const goDetail = () => {
+            switchView("view-detail", hypoId);
+          };
+          el.addEventListener("click", goDetail);
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              goDetail();
+            }
+          });
+        });
+      }
+
+      document.getElementById("outcomeTargetDateInput").addEventListener("change", renderDailyOutcomes);
+      document.getElementById("btnResetOutcomeDate").addEventListener("click", () => {
+        document.getElementById("outcomeTargetDateInput").value = getTodayDateStr();
+        renderDailyOutcomes();
+        showToast("端末日付の成果一覧に戻しました");
+      });
 
       function renderTargetDatePlans() {
         const singleDateVal = (document.getElementById("planSearchSingleDate")?.value || "").trim();
@@ -2051,6 +2228,7 @@
       function refreshDailyForm() {
         renderMonthlyThemeBanner();
         const nowLocal = getNowDateTimeLocal();
+        const todayStr = getTodayDateStr();
         const logDateInput = document.getElementById("dailyLogDate");
         logDateInput.value = nowLocal;
         document.getElementById("dailyTomorrowDateInput").value = getNextDayDateStr(nowLocal);
@@ -2060,6 +2238,8 @@
         document.getElementById("planSearchToDate").value = "";
         document.getElementById("planSearchKeyword").value = "";
         document.getElementById("planSearchStatus").value = "ALL";
+
+        document.getElementById("outcomeTargetDateInput").value = todayStr;
 
         const select = document.getElementById("dailyHypoSelect");
         const notice = document.getElementById("noActiveHypoNotice");
@@ -2083,6 +2263,7 @@
         }
 
         renderTargetDatePlans();
+        renderDailyOutcomes();
       }
 
       document.getElementById("dailyLogDate").addEventListener("change", (e) => {
@@ -2168,6 +2349,7 @@
         document.getElementById("dailyTomorrowDateInput").value = getNextDayDateStr(nextNow);
 
         renderTargetDatePlans();
+        renderDailyOutcomes();
         showToast(tomorrowPlan ? `実験結果と予定（${tomorrowDate}）を保存しました` : "実験結果を保存しました");
       });
 
@@ -3088,7 +3270,10 @@
           saveStore(store);
           closeModal();
           renderDetailView();
-          if (appState.currentView === "view-daily") renderTargetDatePlans();
+          if (appState.currentView === "view-daily") {
+            renderTargetDatePlans();
+            renderDailyOutcomes();
+          }
           showToast(isEdit ? "実験結果ログを更新しました" : "実験結果ログを追加しました");
         });
       }
