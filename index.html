@@ -205,7 +205,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 日次ページ上部：今月のテーマバナー */
+    /* 日次ページ上部：常時表示の今月のテーマバナー */
     .monthly-theme-banner {
       background: #FFFFFF;
       border: 1.5px solid #38BDF8;
@@ -259,12 +259,12 @@
       font-size: 13px;
     }
 
-    /* 日次ページ専用：現在日時バナー */
+    /* 日次ページ専用：常時表示の現在日時バナー */
     .datetime-hero {
       background: linear-gradient(160deg, #E0F2FE 0%, #BAE6FD 100%);
       border: 1px solid #7DD3FC;
       border-radius: var(--radius-lg);
-      padding: 18px 16px;
+      padding: 16px 14px;
       margin-bottom: 14px;
       text-align: center;
       box-shadow: var(--shadow-sm);
@@ -282,23 +282,89 @@
 
     .datetime-hero-main {
       font-family: var(--font-mono);
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       color: #0C4A6E;
       letter-spacing: 0.02em;
       line-height: 1.3;
     }
 
-    /* 日次上部：実施予定カード＆検索 */
-    .scheduled-plan-card {
-      background: #FFFFFF;
+    /* 日次ページ：プルダウン（開閉式セクション） */
+    .daily-collapsible {
+      background: var(--bg-surface);
       border: 1.5px solid #7DD3FC;
       border-radius: var(--radius-md);
-      padding: 14px 15px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
+      overflow: hidden;
     }
 
+    .daily-collapse-header {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      background: #F0F9FF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: #0C4A6E;
+      transition: background-color 0.15s;
+    }
+
+    .daily-collapse-header:hover {
+      background: #E0F2FE;
+    }
+
+    .daily-collapse-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .daily-collapse-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0C4A6E;
+      margin: 0;
+    }
+
+    .daily-collapse-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .daily-collapse-chevron {
+      font-size: 12px;
+      color: var(--primary-hover);
+      transition: transform 0.2s;
+      display: inline-block;
+    }
+
+    .daily-collapsible.open > .daily-collapse-header .daily-collapse-chevron {
+      transform: rotate(180deg);
+    }
+
+    .daily-collapse-body {
+      display: none;
+      padding: 14px;
+      border-top: 1px solid #BAE6FD;
+      background: #FFFFFF;
+    }
+
+    .daily-collapsible.open > .daily-collapse-body {
+      display: block;
+    }
+
+    /* 日次：実施予定＆検索 */
     .plan-search-box {
       background: #F0F9FF;
       border: 1px solid #BAE6FD;
@@ -318,7 +384,7 @@
 
     .plan-list {
       list-style: none;
-      margin: 8px 0 0;
+      margin: 0;
       padding: 0;
     }
 
@@ -369,27 +435,6 @@
     }
 
     /* 日次：その日の成果一覧（ドリルダウン対応） */
-    .daily-outcomes-card {
-      background: #FFFFFF;
-      border: 1.5px solid #38BDF8;
-      border-radius: var(--radius-md);
-      padding: 14px 15px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .outcome-filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      background: #F0F9FF;
-      border: 1px solid #BAE6FD;
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-    }
-
     .daily-outcome-item {
       border: 1px solid #CBD5E1;
       border-left: 5px solid var(--primary);
@@ -440,6 +485,14 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--primary);
+    }
+
+    /* 日次一番下：特定日の指定 */
+    .specific-date-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* カード */
@@ -1214,9 +1267,10 @@
   <!-- メインコンテンツ -->
   <main class="main-container">
 
-    <!-- ① 日次ページ（初期画面） -->
+    <!-- ① 日次ページ（初期画面：今月のテーマ＆日時は常時表示、下位項目はプルダウン） -->
     <section id="view-daily" class="view-section active" aria-label="日次ページ">
-      <!-- 日次画面の上部：今月のテーマ -->
+
+      <!-- 常時表示：今月のテーマ -->
       <div id="monthlyThemeBanner" class="monthly-theme-banner" role="button" tabindex="0" title="タップして今月のテーマを編集">
         <div class="monthly-theme-top">
           <span id="monthlyThemeMonthLabel" class="monthly-theme-label">🎯 今月のテーマ</span>
@@ -1225,133 +1279,170 @@
         <div id="monthlyThemeText" class="monthly-theme-text is-empty">タップして今月のテーマを設定しましょう</div>
       </div>
 
-      <!-- 日時だけが表示されるヘッダー -->
+      <!-- 常時表示：現在日時 -->
       <div class="datetime-hero" aria-live="polite">
         <div class="datetime-hero-label">CURRENT TIMESTAMP</div>
         <div id="heroNowDisplay" class="datetime-hero-main">----/--/-- --:--:--</div>
       </div>
 
-      <!-- 日次上部：実施予定一覧（上）＆検索画面（一番下） -->
-      <div class="scheduled-plan-card" aria-live="polite">
-        <div class="card-header" style="margin-bottom:6px; padding-bottom:6px;">
-          <h2 class="card-title" id="targetDatePlansTitle">📌 本日の実施予定</h2>
-          <span id="targetDatePlansBadge" class="card-code">0件</span>
-        </div>
+      <!-- [初期開] 1. 本日の実施予定（＋検索欄） -->
+      <div class="daily-collapsible open" data-daily-section="plans">
+        <button type="button" class="daily-collapse-header" aria-expanded="true">
+          <span class="daily-collapse-left">
+            <span id="targetDatePlansTitle" class="daily-collapse-title">📌 本日の実施予定</span>
+          </span>
+          <span class="daily-collapse-right">
+            <span id="targetDatePlansBadge" class="card-code">0件</span>
+            <span class="daily-collapse-chevron">▼</span>
+          </span>
+        </button>
+        <div class="daily-collapse-body" aria-live="polite">
+          <div id="targetDatePlansContainer"></div>
 
-        <div id="targetDatePlansContainer"></div>
+          <!-- 実施予定の検索画面 -->
+          <div class="plan-search-box" aria-label="実施予定の検索">
+            <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+              <div>
+                <label class="form-label" for="planSearchSingleDate" style="font-size:11px; margin-bottom:2px;">予定の特定日を指定（過去・未来）</label>
+                <input type="date" id="planSearchSingleDate" class="compact-input" />
+              </div>
+              <div>
+                <label class="form-label" for="planSearchKeyword" style="font-size:11px; margin-bottom:2px;">キーワード検索</label>
+                <input type="text" id="planSearchKeyword" class="compact-input" placeholder="予定内容・仮説名で検索" />
+              </div>
+            </div>
 
-        <!-- 検索画面（実施予定カードの一番下に配置） -->
-        <div class="plan-search-box" aria-label="実施予定の検索">
-          <div class="grid-2" style="gap:8px; margin-bottom:8px;">
-            <div>
-              <label class="form-label" for="planSearchSingleDate" style="font-size:11px; margin-bottom:2px;">特定日を指定（過去・未来）</label>
-              <input type="date" id="planSearchSingleDate" class="compact-input" />
+            <div class="grid-2" style="gap:8px;">
+              <div>
+                <label class="form-label" for="planSearchFromDate" style="font-size:11px; margin-bottom:2px;">期間検索：開始日</label>
+                <input type="date" id="planSearchFromDate" class="compact-input" />
+              </div>
+              <div>
+                <label class="form-label" for="planSearchToDate" style="font-size:11px; margin-bottom:2px;">期間検索：終了日</label>
+                <input type="date" id="planSearchToDate" class="compact-input" />
+              </div>
             </div>
-            <div>
-              <label class="form-label" for="planSearchKeyword" style="font-size:11px; margin-bottom:2px;">キーワード検索</label>
-              <input type="text" id="planSearchKeyword" class="compact-input" placeholder="予定内容・仮説名で検索" />
-            </div>
-          </div>
 
-          <div class="grid-2" style="gap:8px;">
-            <div>
-              <label class="form-label" for="planSearchFromDate" style="font-size:11px; margin-bottom:2px;">期間検索：開始日</label>
-              <input type="date" id="planSearchFromDate" class="compact-input" />
+            <div class="plan-search-toolbar">
+              <select id="planSearchStatus" class="compact-input" style="width:auto; min-width:120px;">
+                <option value="ALL">すべて</option>
+                <option value="OPEN">未完了のみ</option>
+                <option value="DONE">完了済みのみ</option>
+              </select>
+              <button type="button" id="btnResetPlanSearch" class="btn btn-outline btn-sm">本日の予定に戻す</button>
             </div>
-            <div>
-              <label class="form-label" for="planSearchToDate" style="font-size:11px; margin-bottom:2px;">期間検索：終了日</label>
-              <input type="date" id="planSearchToDate" class="compact-input" />
-            </div>
-          </div>
-
-          <div class="plan-search-toolbar">
-            <select id="planSearchStatus" class="compact-input" style="width:auto; min-width:120px;">
-              <option value="ALL">すべて</option>
-              <option value="OPEN">未完了のみ</option>
-              <option value="DONE">完了済みのみ</option>
-            </select>
-            <button type="button" id="btnResetPlanSearch" class="btn btn-outline btn-sm">本日の予定に戻す</button>
           </div>
         </div>
       </div>
 
-      <!-- その日の成果一覧（日付指定・仮説ドリルダウン対応） -->
-      <div class="daily-outcomes-card" aria-live="polite">
-        <div class="card-header" style="margin-bottom:8px; padding-bottom:6px;">
-          <h2 class="card-title" id="dailyOutcomesTitle">✨ その日の成果一覧</h2>
-          <span id="dailyOutcomesBadge" class="card-code">0件</span>
-        </div>
-
-        <div class="outcome-filter-bar">
-          <div style="flex:1; min-width:160px;">
-            <label class="form-label" for="outcomeTargetDateInput" style="font-size:11px; margin-bottom:2px;">対象日（初期値：端末日付）</label>
-            <input type="date" id="outcomeTargetDateInput" class="compact-input" />
-          </div>
-          <button type="button" id="btnResetOutcomeDate" class="btn btn-outline btn-sm" style="align-self:flex-end;">端末日付に戻す</button>
-        </div>
-
-        <div id="dailyOutcomesContainer"></div>
-      </div>
-
-      <!-- 実施中の実験結果の登録 -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">🧪 実施中の実験結果を登録</h2>
-          <span class="card-code">DAILY LOG</span>
-        </div>
-        <form id="dailyLogForm">
-          <div class="form-group">
-            <label class="form-label" for="dailyHypoSelect">対象の仮説（実験中）</label>
-            <select id="dailyHypoSelect" required></select>
-            <div id="noActiveHypoNotice" class="form-hint" style="display:none; color:var(--warning); font-weight:600;">
-              ※「実験中」の仮説がありません。「仮説登録」タブから登録するか、仮説詳細からステータスを「実験中」に変更してください。
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="dailyLogDate">記録日時（日次の日付）</label>
-            <input type="datetime-local" id="dailyLogDate" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="dailyTodayActionInput">本日の実施</label>
-            <textarea id="dailyTodayActionInput" placeholder="例：〇〇の条件設定を行い、3回テストを実施した"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="dailyResultInput">結果（事実・測定値・観察内容）</label>
-            <textarea id="dailyResultInput" placeholder="例：〇〇の条件で3回試行し、数値は平均12.4となった"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="dailyOutcomeInput">成果<span class="red-note">＊２０秒の重み付け実施</span></label>
-            <textarea id="dailyOutcomeInput" placeholder="例：手順Aを導入したことで再現性が安定した"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="dailyIssueInput">課題（ボトルネック・次の検証テーマ）</label>
-            <textarea id="dailyIssueInput" placeholder="例：高負荷時に処理時間が延びる要因を特定する必要がある"></textarea>
-          </div>
-
-          <div class="grid-2">
+      <!-- [初期開] 2. 実施中の実験結果を登録 -->
+      <div class="daily-collapsible open" data-daily-section="register-log">
+        <button type="button" class="daily-collapse-header" aria-expanded="true">
+          <span class="daily-collapse-left">
+            <span class="daily-collapse-title">🧪 実施中の実験結果を登録</span>
+          </span>
+          <span class="daily-collapse-right">
+            <span class="card-code">DAILY LOG</span>
+            <span class="daily-collapse-chevron">▼</span>
+          </span>
+        </button>
+        <div class="daily-collapse-body">
+          <form id="dailyLogForm">
             <div class="form-group">
-              <label class="form-label" for="dailyTomorrowPlanInput">明日の実施予定</label>
-              <input type="text" id="dailyTomorrowPlanInput" placeholder="例：別条件での比較実験を行う" />
+              <label class="form-label" for="dailyHypoSelect">対象の仮説（実験中）</label>
+              <select id="dailyHypoSelect" required></select>
+              <div id="noActiveHypoNotice" class="form-hint" style="display:none; color:var(--warning); font-weight:600;">
+                ※「実験中」の仮説がありません。「仮説登録」タブから登録するか、仮説詳細からステータスを「実験中」に変更してください。
+              </div>
             </div>
+
             <div class="form-group">
-              <label class="form-label" for="dailyTomorrowDateInput">実施日（自動：明日）</label>
-              <input type="date" id="dailyTomorrowDateInput" />
+              <label class="form-label" for="dailyLogDate">記録日時（日次の日付）</label>
+              <input type="datetime-local" id="dailyLogDate" required />
             </div>
-          </div>
 
-          <div class="form-group">
-            <label class="form-label" for="dailyOtherInput">その他（メモ・環境条件など）</label>
-            <input type="text" id="dailyOtherInput" placeholder="例：室温21℃、使用端末iPhone" />
-          </div>
+            <div class="form-group">
+              <label class="form-label" for="dailyTodayActionInput">本日の実施</label>
+              <textarea id="dailyTodayActionInput" placeholder="例：〇〇の条件設定を行い、3回テストを実施した"></textarea>
+            </div>
 
-          <button type="submit" class="btn btn-primary btn-block">実験結果を記録する</button>
-        </form>
+            <div class="form-group">
+              <label class="form-label" for="dailyResultInput">結果（事実・測定値・観察内容）</label>
+              <textarea id="dailyResultInput" placeholder="例：〇〇の条件で3回試行し、数値は平均12.4となった"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dailyOutcomeInput">成果<span class="red-note">＊２０秒の重み付け実施</span></label>
+              <textarea id="dailyOutcomeInput" placeholder="例：手順Aを導入したことで再現性が安定した"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dailyIssueInput">課題（ボトルネック・次の検証テーマ）</label>
+              <textarea id="dailyIssueInput" placeholder="例：高負荷時に処理時間が延びる要因を特定する必要がある"></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="dailyTomorrowPlanInput">明日の実施予定</label>
+                <input type="text" id="dailyTomorrowPlanInput" placeholder="例：別条件での比較実験を行う" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dailyTomorrowDateInput">実施日（自動：明日）</label>
+                <input type="date" id="dailyTomorrowDateInput" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dailyOtherInput">その他（メモ・環境条件など）</label>
+              <input type="text" id="dailyOtherInput" placeholder="例：室温21℃、使用端末iPhone" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">実験結果を記録する</button>
+          </form>
+        </div>
       </div>
+
+      <!-- [初期閉] 3. 本日の成果一覧（クリックで対象仮説へドリルダウン） -->
+      <div class="daily-collapsible" data-daily-section="outcomes">
+        <button type="button" class="daily-collapse-header" aria-expanded="false">
+          <span class="daily-collapse-left">
+            <span id="dailyOutcomesTitle" class="daily-collapse-title">✨ 本日の成果一覧</span>
+          </span>
+          <span class="daily-collapse-right">
+            <span id="dailyOutcomesBadge" class="card-code">0件</span>
+            <span class="daily-collapse-chevron">▼</span>
+          </span>
+        </button>
+        <div class="daily-collapse-body" aria-live="polite">
+          <div id="dailyOutcomesContainer"></div>
+        </div>
+      </div>
+
+      <!-- [初期閉] 4. 一番下：特定日の指定 -->
+      <div class="daily-collapsible" data-daily-section="specific-date">
+        <button type="button" class="daily-collapse-header" aria-expanded="false">
+          <span class="daily-collapse-left">
+            <span class="daily-collapse-title">📅 特定日の指定</span>
+          </span>
+          <span class="daily-collapse-right">
+            <span id="specificDateIndicator" class="card-code">本日</span>
+            <span class="daily-collapse-chevron">▼</span>
+          </span>
+        </button>
+        <div class="daily-collapse-body">
+          <div class="specific-date-row">
+            <div style="flex:1; min-width:170px;">
+              <label class="form-label" for="dailySpecificDateInput" style="font-size:12px; margin-bottom:4px;">
+                表示対象日（初期値：端末日付）
+              </label>
+              <input type="date" id="dailySpecificDateInput" class="compact-input" />
+            </div>
+            <button type="button" id="btnResetSpecificDate" class="btn btn-outline btn-sm">端末日付に戻す</button>
+          </div>
+          <div class="form-hint">日付を指定すると、「実施予定」と「成果一覧」が指定日の内容に切り替わります。</div>
+        </div>
+      </div>
+
     </section>
 
     <!-- ② クイック仮説登録ページ（独立タブ） -->
@@ -1785,12 +1876,17 @@
         return formatDateInputFromDate(next);
       }
 
-      function getDailyTargetDateStr() {
-        const dtVal = document.getElementById("dailyLogDate")?.value || "";
-        if (dtVal && dtVal.length >= 10) {
-          return dtVal.slice(0, 10);
-        }
+      function getDailySpecificDateStr() {
+        const specVal = (document.getElementById("dailySpecificDateInput")?.value || "").trim();
+        if (specVal) return specVal;
         return getTodayDateStr();
+      }
+
+      function updateSpecificDateIndicator() {
+        const indicator = document.getElementById("specificDateIndicator");
+        if (!indicator) return;
+        const specDate = getDailySpecificDateStr();
+        indicator.textContent = specDate === getTodayDateStr() ? "本日" : specDate;
       }
 
       function hasDailyLogForToday(hypo) {
@@ -1907,7 +2003,7 @@
         });
 
         if (viewId === "view-daily") {
-          refreshDailyForm();
+          refreshDailyForm(true);
         } else if (viewId === "view-register") {
           refreshRegisterForm();
         } else if (viewId === "view-list") {
@@ -1930,8 +2026,33 @@
         switchView("view-list");
       });
 
+      // 日次プルダウンの開閉制御（初期値：本日の実施予定と実施中の実験結果を登録だけ開く）
+      const DAILY_DEFAULT_OPEN_SECTIONS = new Set(["plans", "register-log"]);
+
+      function resetDailyCollapsibleDefault() {
+        document.querySelectorAll("#view-daily .daily-collapsible").forEach((box) => {
+          const secKey = box.dataset.dailySection || "";
+          const shouldOpen = DAILY_DEFAULT_OPEN_SECTIONS.has(secKey);
+          box.classList.toggle("open", shouldOpen);
+          const headerBtn = box.querySelector(":scope > .daily-collapse-header");
+          if (headerBtn) {
+            headerBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+          }
+        });
+      }
+
+      document.querySelectorAll("#view-daily > .daily-collapsible > .daily-collapse-header").forEach((headerBtn) => {
+        headerBtn.addEventListener("click", () => {
+          const box = headerBtn.closest(".daily-collapsible");
+          if (!box) return;
+          const nextOpen = !box.classList.contains("open");
+          box.classList.toggle("open", nextOpen);
+          headerBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        });
+      });
+
       // =========================================================================
-      // 4. ① 日次ページ（今月のテーマ・本日の実施予定＆検索・その日の成果一覧・結果登録）& ② 仮説登録
+      // 4. ① 日次ページ（常時表示ヘッダー＆プルダウン項目）& ② 仮説登録
       // =========================================================================
       function renderMonthlyThemeBanner() {
         const monthKey = getCurrentMonthKey();
@@ -1963,7 +2084,7 @@
             <div class="form-group">
               <label class="form-label" for="monthlyThemeInput">${escapeHtml(monthLabel)}のテーマ</label>
               <input type="text" id="monthlyThemeInput" value="${escapeHtml(currentTheme)}" placeholder="例：再現性の確立と高速化に集中する" />
-              <div class="form-hint">日次画面の上部に表示されます。空にして保存すると未設定に戻ります。</div>
+              <div class="form-hint">日次画面の上部に常時表示されます。空にして保存すると未設定に戻ります。</div>
             </div>
             <button type="submit" class="btn btn-primary btn-block">テーマを保存する</button>
           </form>
@@ -2002,21 +2123,17 @@
       }
 
       function renderDailyOutcomes() {
-        const inputEl = document.getElementById("outcomeTargetDateInput");
         const titleEl = document.getElementById("dailyOutcomesTitle");
         const badgeEl = document.getElementById("dailyOutcomesBadge");
         const containerEl = document.getElementById("dailyOutcomesContainer");
 
-        const targetDate = (inputEl?.value || "").trim() || getTodayDateStr();
-        if (inputEl && !inputEl.value) {
-          inputEl.value = targetDate;
-        }
-
+        const targetDate = getDailySpecificDateStr();
         const isDeviceToday = targetDate === getTodayDateStr();
+
         if (titleEl) {
           titleEl.textContent = isDeviceToday
             ? `✨ 本日の成果一覧（${targetDate}）`
-            : `✨ その日の成果一覧（${targetDate}）`;
+            : `✨ 成果一覧（指定日：${targetDate}）`;
         }
 
         const items = [];
@@ -2044,7 +2161,9 @@
         }
 
         if (items.length === 0) {
-          containerEl.innerHTML = `<div class="form-hint" style="margin-top:0;">${escapeHtml(targetDate)} に記録された「成果」はありません。</div>`;
+          containerEl.innerHTML = isDeviceToday
+            ? `<div class="form-hint" style="margin-top:0;">本日の成果はまだ記録されていません。</div>`
+            : `<div class="form-hint" style="margin-top:0;">${escapeHtml(targetDate)} に記録された「成果」はありません。</div>`;
           return;
         }
 
@@ -2079,13 +2198,6 @@
         });
       }
 
-      document.getElementById("outcomeTargetDateInput").addEventListener("change", renderDailyOutcomes);
-      document.getElementById("btnResetOutcomeDate").addEventListener("click", () => {
-        document.getElementById("outcomeTargetDateInput").value = getTodayDateStr();
-        renderDailyOutcomes();
-        showToast("端末日付の成果一覧に戻しました");
-      });
-
       function renderTargetDatePlans() {
         const singleDateVal = (document.getElementById("planSearchSingleDate")?.value || "").trim();
         const fromDateVal = (document.getElementById("planSearchFromDate")?.value || "").trim();
@@ -2093,10 +2205,18 @@
         const kwVal = (document.getElementById("planSearchKeyword")?.value || "").trim().toLowerCase();
         const statusVal = document.getElementById("planSearchStatus")?.value || "ALL";
 
+        const specificDate = getDailySpecificDateStr();
+        const isDeviceToday = specificDate === getTodayDateStr();
+
         const hasRange = Boolean(fromDateVal || toDateVal);
         const hasKeywordOrStatusSearch = Boolean(kwVal || statusVal !== "ALL");
-        const effectiveSingleDate = singleDateVal || (!hasRange && !hasKeywordOrStatusSearch ? getDailyTargetDateStr() : "");
-        const isDefaultTodayView = !singleDateVal && !hasRange && !hasKeywordOrStatusSearch && effectiveSingleDate === getTodayDateStr();
+        const effectiveSingleDate = singleDateVal || (!hasRange && !hasKeywordOrStatusSearch ? specificDate : "");
+        const isDefaultTodayView =
+          !singleDateVal &&
+          !hasRange &&
+          !hasKeywordOrStatusSearch &&
+          effectiveSingleDate === getTodayDateStr() &&
+          isDeviceToday;
 
         const titleEl = document.getElementById("targetDatePlansTitle");
         const badgeEl = document.getElementById("targetDatePlansBadge");
@@ -2189,6 +2309,27 @@
         });
       }
 
+      // 一番下の「特定日の指定」イベント
+      document.getElementById("dailySpecificDateInput").addEventListener("change", () => {
+        document.getElementById("planSearchSingleDate").value = "";
+        document.getElementById("planSearchFromDate").value = "";
+        document.getElementById("planSearchToDate").value = "";
+        updateSpecificDateIndicator();
+        renderTargetDatePlans();
+        renderDailyOutcomes();
+      });
+
+      document.getElementById("btnResetSpecificDate").addEventListener("click", () => {
+        document.getElementById("dailySpecificDateInput").value = getTodayDateStr();
+        document.getElementById("planSearchSingleDate").value = "";
+        document.getElementById("planSearchFromDate").value = "";
+        document.getElementById("planSearchToDate").value = "";
+        updateSpecificDateIndicator();
+        renderTargetDatePlans();
+        renderDailyOutcomes();
+        showToast("端末日付に戻しました");
+      });
+
       document.getElementById("planSearchSingleDate").addEventListener("change", (e) => {
         if (e.target.value) {
           document.getElementById("planSearchFromDate").value = "";
@@ -2215,17 +2356,23 @@
       document.getElementById("planSearchStatus").addEventListener("change", renderTargetDatePlans);
 
       document.getElementById("btnResetPlanSearch").addEventListener("click", () => {
-        document.getElementById("dailyLogDate").value = getNowDateTimeLocal();
+        const todayStr = getTodayDateStr();
+        document.getElementById("dailySpecificDateInput").value = todayStr;
         document.getElementById("planSearchSingleDate").value = "";
         document.getElementById("planSearchFromDate").value = "";
         document.getElementById("planSearchToDate").value = "";
         document.getElementById("planSearchKeyword").value = "";
         document.getElementById("planSearchStatus").value = "ALL";
+        updateSpecificDateIndicator();
         renderTargetDatePlans();
-        showToast("本日の実施予定に戻しました");
+        renderDailyOutcomes();
+        showToast("本日の予定に戻しました");
       });
 
-      function refreshDailyForm() {
+      function refreshDailyForm(resetAccordion = true) {
+        if (resetAccordion) {
+          resetDailyCollapsibleDefault();
+        }
         renderMonthlyThemeBanner();
         const nowLocal = getNowDateTimeLocal();
         const todayStr = getTodayDateStr();
@@ -2233,13 +2380,14 @@
         logDateInput.value = nowLocal;
         document.getElementById("dailyTomorrowDateInput").value = getNextDayDateStr(nowLocal);
 
+        document.getElementById("dailySpecificDateInput").value = todayStr;
+        updateSpecificDateIndicator();
+
         document.getElementById("planSearchSingleDate").value = "";
         document.getElementById("planSearchFromDate").value = "";
         document.getElementById("planSearchToDate").value = "";
         document.getElementById("planSearchKeyword").value = "";
         document.getElementById("planSearchStatus").value = "ALL";
-
-        document.getElementById("outcomeTargetDateInput").value = todayStr;
 
         const select = document.getElementById("dailyHypoSelect");
         const notice = document.getElementById("noActiveHypoNotice");
@@ -2271,7 +2419,6 @@
         if (val) {
           document.getElementById("dailyTomorrowDateInput").value = getNextDayDateStr(val);
         }
-        renderTargetDatePlans();
       });
 
       function refreshRegisterForm() {
@@ -3375,7 +3522,7 @@
       // =========================================================================
       updateHeroClock();
       setInterval(updateHeroClock, 1000);
-      refreshDailyForm();
+      refreshDailyForm(true);
       refreshRegisterForm();
     })();
   </script>
